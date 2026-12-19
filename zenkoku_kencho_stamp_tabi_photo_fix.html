@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dceef8">
+<title>全国県庁スタンプ旅</title>
+<style>
+:root{--ink:#243746;--blue:#c8e8f7;--deep:#397fa8;--paper:#f7fafb;--line:#d8e2e8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:#e7f3f8;padding:18px 16px 14px;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0 0 4px}header p{font-size:12px;margin:0;color:#536b79}
+nav{display:flex;gap:7px;padding:10px 12px;background:white;position:sticky;top:73px;z-index:2;overflow:auto;border-bottom:1px solid var(--line)}
+nav button,.btn{border:1px solid #b9cbd5;border-radius:20px;background:white;padding:9px 13px;color:var(--ink);font-size:13px;white-space:nowrap}
+nav button.active,.primary{background:var(--deep);color:white;border-color:var(--deep)}
+main{padding:14px;max-width:760px;margin:auto}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 10px}.muted{color:#667985;font-size:12px}
+.progress{height:9px;background:#edf1f3;border-radius:10px;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:#78b7d6}
+.region{margin:13px 0}.region h3{font-size:14px;margin:0 0 7px;color:#526c7a}
+.prefgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pref{border:1px solid var(--line);border-radius:10px;padding:10px 7px;text-align:center;background:#fff;font-size:13px;min-height:48px}
+.pref.done{background:var(--blue);border-color:#9bcde5}.pref small{display:block;color:#657986;font-size:10px;margin-top:3px}
+label{font-size:13px;display:block;margin:10px 0 5px}input,textarea,select{width:100%;padding:10px;border:1px solid #cbd8df;border-radius:9px;font:inherit;background:white}
+textarea{min-height:75px}input[type=file]{padding:8px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border-radius:10px}.primary{font-weight:600}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}.entry img{width:88px;height:88px;object-fit:cover;border-radius:8px;margin:5px 6px 0 0}
+.hidden{display:none}.count{font-weight:700;color:#2c759d;font-size:22px}
+footer{padding:18px;text-align:center;color:#70818b;font-size:11px}
+</style>
+</head>
+<body>
+<header><h1>全国県庁スタンプ旅</h1><p>県庁所在地を訪ねて、写真と思い出を残すアルバム</p></header>
+<nav>
+<button class="active" data-tab="map">都道府県</button>
+<button data-tab="visits">訪問アルバム</button>
+<button data-tab="backup">保存・復元</button>
+</nav>
+<main>
+<section id="map">
+<div class="panel">
+<h2>訪問の記録</h2>
+<div><span class="count" id="doneCount">0</span> / 47 都道府県を訪問</div>
+<div class="progress"><span id="progressBar" style="width:0%"></span></div>
+<div class="muted">訪問した都道府県は淡い水色で表示されます。何度でも訪問記録を追加できます。</div>
+</div>
+<div id="prefectures"></div>
+</section>
+<section id="visits" class="hidden">
+<div class="panel"><h2>訪問アルバム</h2><div id="visitList" class="muted">まだ訪問記録がありません。</div></div>
+</section>
+<section id="backup" class="hidden">
+<div class="panel">
+<h2>データの保存・復元</h2>
+<p class="muted">写真と訪問記録は、このブラウザ内に保存されます。機種変更やブラウザのデータ消去に備えて、定期的にバックアップを保存してください。</p>
+<div class="actions"><button class="btn primary" id="exportBtn">バックアップを書き出す</button></div>
+<label>バックアップファイルから復元</label><input type="file" id="importFile" accept=".json,application/json">
+<p class="muted">書き出したファイルは、Androidの保存先選択画面でSDカードを選べる場合、SDカードに保存できます。</p>
+</div>
+<div class="panel"><h2>保存について</h2><p class="muted">この試作版はブラウザ内の保存領域を使います。SDカードへ自動で直接保存するAndroidネイティブ機能は含まれていません。バックアップ機能でファイルとして保存してください。</p></div>
+</section>
+</main>
+<footer>全国県庁スタンプ旅・試作版</footer>
+<script>
+const data=[
+["北海道・東北",["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県"]],
+["関東",["茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県"]],
+["中部",["新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県"]],
+["近畿",["三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県"]],
+["中国",["鳥取県","島根県","岡山県","広島県","山口県"]],
+["四国",["徳島県","香川県","愛媛県","高知県"]],
+["九州・沖縄",["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"]]
+];
+const capitals={"北海道":"札幌市","青森県":"青森市","岩手県":"盛岡市","宮城県":"仙台市","秋田県":"秋田市","山形県":"山形市","福島県":"福島市","茨城県":"水戸市","栃木県":"宇都宮市","群馬県":"前橋市","埼玉県":"さいたま市","千葉県":"千葉市","東京都":"新宿区","神奈川県":"横浜市","新潟県":"新潟市","富山県":"富山市","石川県":"金沢市","福井県":"福井市","山梨県":"甲府市","長野県":"長野市","岐阜県":"岐阜市","静岡県":"静岡市","愛知県":"名古屋市","三重県":"津市","滋賀県":"大津市","京都府":"京都市","大阪府":"大阪市","兵庫県":"神戸市","奈良県":"奈良市","和歌山県":"和歌山市","鳥取県":"鳥取市","島根県":"松江市","岡山県":"岡山市","広島県":"広島市","山口県":"山口市","徳島県":"徳島市","香川県":"高松市","愛媛県":"松山市","高知県":"高知市","福岡県":"福岡市","佐賀県":"佐賀市","長崎県":"長崎市","熊本県":"熊本市","大分県":"大分市","宮崎県":"宮崎市","鹿児島県":"鹿児島市","沖縄県":"那覇市"};
+const DB="zenkokuKenchoStampTabi", STORE="visits";
+let visits=[];
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function all(){let d=await openDB();return new Promise((res,rej)=>{let r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function add(v){let d=await openDB();return new Promise((res,rej)=>{let r=d.transaction(STORE,"readwrite").objectStore(STORE).add(v);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+async function replaceAll(a){let d=await openDB();return new Promise((res,rej)=>{let tx=d.transaction(STORE,"readwrite"),s=tx.objectStore(STORE);s.clear();a.forEach(x=>{let y={...x};delete y.id;s.add(y)});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function visitedSet(){return new Set(visits.map(v=>v.pref))}
+function renderPrefs(){let root=document.getElementById("prefectures"),done=visitedSet();root.innerHTML=data.map(([region,prefs])=>`<div class="region"><h3>${region}</h3><div class="prefgrid">${prefs.map(p=>`<button class="pref ${done.has(p)?"done":""}" data-pref="${p}">${p}<small>${capitals[p]}${done.has(p)?" ・訪問済み":""}</small></button>`).join("")}</div></div>`).join("");root.querySelectorAll("[data-pref]").forEach(b=>b.onclick=()=>openForm(b.dataset.pref))}
+function openForm(pref){let d=document.createElement("div");d.className="panel";d.id="entryForm";d.innerHTML=`<h2>${pref}・${capitals[pref]}の訪問記録</h2><label>訪問日</label><input id="vdate" type="date" value="${new Date().toISOString().slice(0,10)}"><label>スマホ内の写真を選ぶ（複数選択できます）</label><input id="vphotos" type="file" accept="image/*" multiple><label>またはカメラで撮影する</label><input id="vcamera" type="file" accept="image/*" capture="environment"><label>メモ</label><textarea id="vmemo" placeholder="旅の思い出など"></textarea><div class="actions"><button class="btn primary" id="saveVisit">この訪問を保存</button><button class="btn" id="cancelVisit">閉じる</button></div>`;document.querySelector("main").prepend(d);d.scrollIntoView({behavior:"smooth"});d.querySelector("#cancelVisit").onclick=()=>d.remove();d.querySelector("#saveVisit").onclick=async()=>{let files=[...d.querySelector("#vphotos").files,...d.querySelector("#vcamera").files],photos=[];for(let f of files){photos.push({name:f.name,type:f.type,data:await fileData(f)})}await add({pref,capital:capitals[pref],date:d.querySelector("#vdate").value,memo:d.querySelector("#vmemo").value,photos});d.remove();await refresh();alert("訪問記録を保存しました。")}}
+function fileData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function renderVisits(){let root=document.getElementById("visitList");if(!visits.length){root.textContent="まだ訪問記録がありません。";return}root.innerHTML=[...visits].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(v=>`<div class="entry"><b>${esc(v.pref)}（${esc(v.capital)}）</b><div class="muted">${esc(v.date||"日付なし")}</div><div>${esc(v.memo||"")}</div><div>${(v.photos||[]).map(p=>`<img src="${p.data}" alt="${esc(p.name)}">`).join("")}</div></div>`).join("")}
+async function refresh(){visits=await all();renderPrefs();renderVisits();let n=visitedSet().size;document.getElementById("doneCount").textContent=n;document.getElementById("progressBar").style.width=(n/47*100)+"%"}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));["map","visits","backup"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));document.getElementById("entryForm")?.remove()});
+document.getElementById("exportBtn").onclick=async()=>{let blob=new Blob([JSON.stringify({app:"全国県庁スタンプ旅",version:1,visits},null,2)],{type:"application/json"});let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="全国県庁スタンプ旅_バックアップ.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+document.getElementById("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.visits))throw Error();if(confirm("現在の訪問記録をバックアップ内容で置き換えます。よろしいですか？")){await replaceAll(x.visits);await refresh();alert("復元しました。")}}catch(err){alert("バックアップファイルを読み込めませんでした。")}};
+refresh();
+</script>
+</body></html>
